@@ -1,0 +1,43 @@
+@model WorkTask
+@{
+    ViewData["Title"] = Model.TaskID == 0 ? "Новая задача" : "Задача";
+    var users = (IEnumerable<Employee>)ViewBag.Users;
+    var orders = (IEnumerable<CustomerOrder>)ViewBag.Orders;
+    var statuses = (IEnumerable<TaskStatusRecord>)ViewBag.Statuses;
+}
+<form class="form" method="post" action="/WorkTasks/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="TaskID" />
+    <label>Название</label>
+    <input asp-for="TaskName" />
+    <span class="field-error" asp-validation-for="TaskName"></span>
+    <label>Исполнитель</label>
+    <select asp-for="UserID">
+        <option value="">Выберите сотрудника</option>
+        @foreach (var user in users)
+        {
+            <option value="@user.UserID">@user.FullName</option>
+        }
+    </select>
+    <label>Заказ</label>
+    <select asp-for="OrderID">
+        <option value="">Выберите заказ</option>
+        @foreach (var order in orders)
+        {
+            <option value="@order.OrderID">@order.OrderNumber</option>
+        }
+    </select>
+    <label>Срок</label>
+    <input asp-for="Deadline" type="date" />
+    <label>Статус</label>
+    <select asp-for="StatusID">
+        @foreach (var status in statuses)
+        {
+            <option value="@status.StatusID">@status.StatusName</option>
+        }
+    </select>
+    <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn secondary" href="/WorkTasks">Отмена</a>
+    </div>
+</form>

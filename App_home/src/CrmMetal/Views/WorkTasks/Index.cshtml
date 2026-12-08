@@ -1,0 +1,30 @@
+@model IEnumerable<WorkTask>
+@{
+    ViewData["Title"] = "Задачи";
+}
+<form class="toolbar" method="get">
+    <input name="q" value="@ViewBag.Query" placeholder="Название, сотрудник, номер заказа или статус" />
+    <button type="submit">Найти</button>
+    <a class="btn" href="/WorkTasks/Create">Добавить</a>
+</form>
+<table>
+    <tr><th>Задача</th><th>Исполнитель</th><th>Заказ</th><th>Срок</th><th>Статус</th><th></th></tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.TaskName</td>
+            <td>@item.User?.FullName</td>
+            <td>@item.Order?.OrderNumber</td>
+            <td>@item.Deadline.ToString("dd.MM.yyyy")</td>
+            <td>@item.Status?.StatusName</td>
+            <td>
+                <a class="btn small" href="/WorkTasks/Edit/@item.TaskID">Изменить</a>
+                <form method="post" action="/WorkTasks/Delete" style="display:inline" onsubmit="return confirm('Удалить задачу?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.TaskID" />
+                    <button class="btn danger small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

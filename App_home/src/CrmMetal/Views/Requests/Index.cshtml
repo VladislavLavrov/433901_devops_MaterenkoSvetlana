@@ -1,0 +1,30 @@
+@model IEnumerable<Request>
+@{
+    ViewData["Title"] = "Заявки";
+}
+<form class="toolbar" method="get">
+    <input name="q" value="@ViewBag.Query" placeholder="Клиент, сотрудник, статус или описание" />
+    <button type="submit">Найти</button>
+    <a class="btn" href="/Requests/Create">Добавить</a>
+</form>
+<table>
+    <tr><th>Клиент</th><th>Дата</th><th>Ответственный</th><th>Статус</th><th>Описание</th><th></th></tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Client?.CompanyName</td>
+            <td>@item.RequestDate.ToString("dd.MM.yyyy")</td>
+            <td>@item.User?.FullName</td>
+            <td>@item.Status</td>
+            <td>@item.Description</td>
+            <td>
+                <a class="btn small" href="/Requests/Edit/@item.RequestID">Изменить</a>
+                <form method="post" action="/Requests/Delete" style="display:inline" onsubmit="return confirm('Удалить заявку?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.RequestID" />
+                    <button class="btn danger small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

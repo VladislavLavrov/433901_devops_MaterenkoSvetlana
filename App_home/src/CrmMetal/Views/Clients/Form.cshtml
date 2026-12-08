@@ -1,0 +1,39 @@
+@model Client
+@{
+    ViewData["Title"] = Model.ClientID == 0 ? "Новый клиент" : "Клиент";
+}
+<form class="form" method="post" action="/Clients/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ClientID" />
+    <label>Наименование организации</label>
+    <input asp-for="CompanyName" />
+    <span class="field-error" asp-validation-for="CompanyName"></span>
+    <div class="grid-2">
+        <div>
+            <label>ИНН</label>
+            <input asp-for="INN" />
+        </div>
+        <div>
+            <label>Контактное лицо</label>
+            <input asp-for="ContactPerson" />
+        </div>
+    </div>
+    <div class="grid-2">
+        <div>
+            <label>Телефон</label>
+            <input asp-for="Phone" />
+        </div>
+        <div>
+            <label>Электронная почта</label>
+            <input asp-for="Email" />
+        </div>
+    </div>
+    <label>Адрес</label>
+    <input asp-for="Address" />
+    <label>Комментарий</label>
+    <textarea asp-for="Comment"></textarea>
+    <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn secondary" href="/Clients">Отмена</a>
+    </div>
+</form>

@@ -1,0 +1,43 @@
+@model Request
+@{
+    ViewData["Title"] = Model.RequestID == 0 ? "Новая заявка" : "Заявка";
+    var clients = (IEnumerable<Client>)ViewBag.Clients;
+    var users = (IEnumerable<Employee>)ViewBag.Users;
+    var statuses = (string[])ViewBag.Statuses;
+}
+<form class="form" method="post" action="/Requests/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="RequestID" />
+    <label>Клиент</label>
+    <select asp-for="ClientID">
+        <option value="">Выберите клиента</option>
+        @foreach (var client in clients)
+        {
+            <option value="@client.ClientID">@client.CompanyName</option>
+        }
+    </select>
+    <span class="field-error" asp-validation-for="ClientID"></span>
+    <label>Ответственный сотрудник</label>
+    <select asp-for="UserID">
+        <option value="">Выберите сотрудника</option>
+        @foreach (var user in users)
+        {
+            <option value="@user.UserID">@user.FullName (@user.Position)</option>
+        }
+    </select>
+    <label>Дата</label>
+    <input asp-for="RequestDate" type="date" />
+    <label>Статус</label>
+    <select asp-for="Status">
+        @foreach (var status in statuses)
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <label>Описание</label>
+    <textarea asp-for="Description"></textarea>
+    <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn secondary" href="/Requests">Отмена</a>
+    </div>
+</form>

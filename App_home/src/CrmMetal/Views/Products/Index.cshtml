@@ -1,0 +1,30 @@
+@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "Продукция";
+}
+<form class="toolbar" method="get">
+    <input name="q" value="@ViewBag.Query" placeholder="Наименование, категория или марка стали" />
+    <button type="submit">Найти</button>
+    <a class="btn" href="/Products/Create">Добавить</a>
+</form>
+<table>
+    <tr><th>Наименование</th><th>Категория</th><th>Марка стали</th><th>Размер</th><th>Ед.</th><th></th></tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.ProductName</td>
+            <td>@item.Category</td>
+            <td>@item.SteelGrade</td>
+            <td>@item.Size</td>
+            <td>@item.Unit</td>
+            <td>
+                <a class="btn small" href="/Products/Edit/@item.ProductID">Изменить</a>
+                <form method="post" action="/Products/Delete" style="display:inline" onsubmit="return confirm('Удалить позицию?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.ProductID" />
+                    <button class="btn danger small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

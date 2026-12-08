@@ -1,0 +1,36 @@
+@model CustomerOrder
+@{
+    ViewData["Title"] = "Новый заказ";
+    var requests = (IEnumerable<Request>)ViewBag.Requests;
+    var statuses = (string[])ViewBag.Statuses;
+}
+<form class="form" method="post" action="/Orders/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="OrderID" />
+    <label>Заявка</label>
+    <select asp-for="RequestID">
+        <option value="">Выберите заявку</option>
+        @foreach (var request in requests)
+        {
+            <option value="@request.RequestID">№@request.RequestID — @request.Client?.CompanyName (@request.RequestDate.ToString("dd.MM.yyyy"))</option>
+        }
+    </select>
+    <label>Номер заказа</label>
+    <input asp-for="OrderNumber" />
+    <div class="grid-2">
+        <div><label>Дата оформления</label><input asp-for="OrderDate" type="date" /></div>
+        <div><label>Плановая дата</label><input asp-for="PlannedDate" type="date" /></div>
+    </div>
+    <label>Статус</label>
+    <select asp-for="Status">
+        @foreach (var status in statuses)
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <p class="muted">Стоимость будет рассчитана по продукции и услугам после сохранения заказа.</p>
+    <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn secondary" href="/Orders">Отмена</a>
+    </div>
+</form>

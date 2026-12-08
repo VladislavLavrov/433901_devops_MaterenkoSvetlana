@@ -1,0 +1,24 @@
+@model IEnumerable<Request>
+@{
+    ViewData["Title"] = "Главная";
+}
+<div class="cards">
+    <div class="card"><b>@ViewBag.Clients</b><span>Клиенты</span></div>
+    <div class="card"><b>@ViewBag.Requests</b><span>Заявки</span></div>
+    <div class="card"><b>@ViewBag.Orders</b><span>Заказы</span></div>
+    <div class="card"><b>@ViewBag.Tasks</b><span>Задачи</span></div>
+</div>
+<h3>Последние заявки</h3>
+<table>
+    <tr><th>Клиент</th><th>Дата</th><th>Ответственный</th><th>Статус</th><th>Описание</th></tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Client?.CompanyName</td>
+            <td>@item.RequestDate.ToString("dd.MM.yyyy")</td>
+            <td>@item.User?.FullName</td>
+            <td>@item.Status</td>
+            <td>@item.Description</td>
+        </tr>
+    }
+</table>

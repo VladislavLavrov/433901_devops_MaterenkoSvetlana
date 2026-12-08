@@ -1,0 +1,27 @@
+@model IEnumerable<ServiceItem>
+@{
+    ViewData["Title"] = "Услуги";
+}
+<form class="toolbar" method="get">
+    <input name="q" value="@ViewBag.Query" placeholder="Название услуги" />
+    <button type="submit">Найти</button>
+    <a class="btn" href="/Services/Create">Добавить</a>
+</form>
+<table>
+    <tr><th>Услуга</th><th>Стоимость, руб.</th><th></th></tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.ServiceName</td>
+            <td>@item.Price.ToString("N2")</td>
+            <td>
+                <a class="btn small" href="/Services/Edit/@item.ServiceID">Изменить</a>
+                <form method="post" action="/Services/Delete" style="display:inline" onsubmit="return confirm('Удалить услугу?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.ServiceID" />
+                    <button class="btn danger small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

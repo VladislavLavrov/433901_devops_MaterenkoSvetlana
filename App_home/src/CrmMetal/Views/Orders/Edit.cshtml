@@ -1,0 +1,121 @@
+@model CustomerOrder
+@{
+    ViewData["Title"] = "Заказ " + Model.OrderNumber;
+    var requests = (IEnumerable<Request>)ViewBag.Requests;
+    var products = (IEnumerable<Product>)ViewBag.Products;
+    var services = (IEnumerable<ServiceItem>)ViewBag.Services;
+    var statuses = (string[])ViewBag.Statuses;
+}
+<form class="form" method="post" action="/Orders/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="OrderID" />
+    <label>Заявка</label>
+    <select asp-for="RequestID">
+        @foreach (var request in requests)
+        {
+            <option value="@request.RequestID">№@request.RequestID — @request.Client?.CompanyName</option>
+        }
+    </select>
+    <label>Номер заказа</label>
+    <input asp-for="OrderNumber" />
+    <div class="grid-2">
+        <div><label>Дата оформления</label><input asp-for="OrderDate" type="date" /></div>
+        <div><label>Плановая дата</label><input asp-for="PlannedDate" type="date" /></div>
+    </div>
+    <label>Статус</label>
+    <select asp-for="Status">
+        @foreach (var status in statuses)
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <p><b>Итого: @Model.TotalCost.ToString("N2") руб.</b></p>
+    <div class="actions">
+        <button type="submit">Сохранить реквизиты</button>
+        <a class="btn secondary" href="/Orders">К списку</a>
+    </div>
+</form>
+
+<div class="block">
+    <h3>Продукция</h3>
+    <table>
+        <tr><th>Позиция</th><th>Количество</th><th>Цена</th><th>Сумма</th><th></th></tr>
+        @foreach (var line in Model.Items)
+        {
+            <tr>
+                <td>@line.Product?.ProductName, @line.Product?.SteelGrade</td>
+                <td>@line.Quantity @line.Product?.Unit</td>
+                <td>@line.Price.ToString("N2")</td>
+                <td>@((line.Quantity * line.Price).ToString("N2"))</td>
+                <td>
+                    <form method="post" action="/Orders/DeleteItem">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@line.OrderItemID" />
+                        <input type="hidden" name="orderId" value="@Model.OrderID" />
+                        <button class="btn danger small" type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+    <form class="toolbar" method="post" action="/Orders/AddItem" style="margin-top:10px">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="orderId" value="@Model.OrderID" />
+        <select name="productId">
+            @foreach (var product in products)
+            {
+                <option value="@product.ProductID">@product.ProductName (@product.SteelGrade, @product.Size)</option>
+            }
+        </select>
+        <input name="quantity" type="number" step="0.001" min="0.001" value="1" placeholder="Количество" />
+        <input name="price" type="number" step="0.01" min="0" value="0" placeholder="Цена" />
+        <button type="submit">Добавить продукцию</button>
+    </form>
+</div>
+
+<div class="block">
+    <h3>Услуги</h3>
+    <table>
+        <tr><th>Услуга</th><th>Количество</th><th>Цена</th><th>Сумма</th><th></th></tr>
+        @foreach (var line in Model.ServiceLines)
+        {
+            <tr>
+                <td>@line.Service?.ServiceName</td>
+                <td>@line.Quantity</td>
+                <td>@line.Price.ToString("N2")</td>
+                <td>@((line.Quantity * line.Price).ToString("N2"))</td>
+                <td>
+                    <form method="post" action="/Orders/DeleteService">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@line.OrderServiceID" />
+                        <input type="hidden" name="orderId" value="@Model.OrderID" />
+                        <button class="btn danger small" type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </table>
+    <form class="toolbar" method="post" action="/Orders/AddService" style="margin-top:10px">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="orderId" value="@Model.OrderID" />
+        <select name="serviceId" id="serviceId">
+            @foreach (var service in services)
+            {
+                <option value="@service.ServiceID" data-price="@service.Price">@service.ServiceName</option>
+            }
+        </select>
+        <input name="quantity" type="number" min="1" value="1" />
+        <input name="price" id="servicePrice" type="number" step="0.01" min="0" value="@(services.FirstOrDefault()?.Price ?? 0)" />
+        <button type="submit">Добавить услугу</button>
+    </form>
+</div>
+<script>
+    const select = document.getElementById("serviceId");
+    const price = document.getElementById("servicePrice");
+    if (select && price) {
+        select.addEventListener("change", () => {
+            const option = select.selectedOptions[0];
+            price.value = option.dataset.price || 0;
+        });
+    }
+</script>

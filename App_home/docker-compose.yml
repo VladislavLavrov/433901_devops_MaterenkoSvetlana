@@ -1,0 +1,32 @@
+services:
+  mariadb:
+    image: mariadb:10.5
+    container_name: crm-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: crmdb
+      MARIADB_USER: crm
+      MARIADB_PASSWORD: crm
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  web:
+    build:
+      context: ./src/CrmMetal
+    container_name: crm-web
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://0.0.0.0:8080
+      ConnectionStrings__DefaultConnection: Server=mariadb;Port=3306;Database=crmdb;User=crm;Password=crm;CharSet=utf8mb4;SslMode=none;
+    ports:
+      - "8080:8080"

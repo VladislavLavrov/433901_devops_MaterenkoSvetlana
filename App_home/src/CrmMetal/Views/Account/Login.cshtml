@@ -1,0 +1,27 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Вход</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <form class="login" method="post">
+        @Html.AntiForgeryToken()
+        <h2>CRM сервисного металлоцентра</h2>
+        <p class="muted">Вход для сотрудников</p>
+        @if (ViewBag.Error != null)
+        {
+            <div class="error">@ViewBag.Error</div>
+        }
+        <label>Логин</label>
+        <input name="login" required />
+        <label>Пароль</label>
+        <input name="password" type="password" required />
+        <div class="actions"><button type="submit">Войти</button></div>
+    </form>
+</body>
+</html>

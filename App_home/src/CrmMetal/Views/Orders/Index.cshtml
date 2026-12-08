@@ -1,0 +1,31 @@
+@model IEnumerable<CustomerOrder>
+@{
+    ViewData["Title"] = "Заказы";
+}
+<form class="toolbar" method="get">
+    <input name="q" value="@ViewBag.Query" placeholder="Номер, клиент или статус" />
+    <button type="submit">Найти</button>
+    <a class="btn" href="/Orders/Create">Добавить</a>
+</form>
+<table>
+    <tr><th>Номер</th><th>Клиент</th><th>Дата</th><th>План</th><th>Статус</th><th>Стоимость</th><th></th></tr>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.OrderNumber</td>
+            <td>@item.Request?.Client?.CompanyName</td>
+            <td>@item.OrderDate.ToString("dd.MM.yyyy")</td>
+            <td>@item.PlannedDate.ToString("dd.MM.yyyy")</td>
+            <td>@item.Status</td>
+            <td>@item.TotalCost.ToString("N2")</td>
+            <td>
+                <a class="btn small" href="/Orders/Edit/@item.OrderID">Открыть</a>
+                <form method="post" action="/Orders/Delete" style="display:inline" onsubmit="return confirm('Удалить заказ?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.OrderID" />
+                    <button class="btn danger small" type="submit">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

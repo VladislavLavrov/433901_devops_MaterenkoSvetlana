@@ -1,0 +1,50 @@
+@{
+    var path = Context.Request.Path.Value ?? "";
+    string Active(string prefix) => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CRM металлоцентра</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="shell">
+        <nav class="side">
+            <h1>CRM сервисного металлоцентра</h1>
+            <a class="@(path == "/" ? "active" : "")" href="/">Главная</a>
+            <a class="@Active("/Clients")" href="/Clients">Клиенты</a>
+            <a class="@Active("/Requests")" href="/Requests">Заявки</a>
+            <a class="@Active("/Orders")" href="/Orders">Заказы</a>
+            <a class="@Active("/Products")" href="/Products">Продукция</a>
+            <a class="@Active("/Services")" href="/Services">Услуги</a>
+            <a class="@Active("/WorkTasks")" href="/WorkTasks">Задачи</a>
+            <a class="@Active("/Reports")" href="/Reports">Отчеты</a>
+        </nav>
+        <div class="main">
+            <div class="top">
+                <h2>@ViewData["Title"]</h2>
+                <form method="post" action="/Account/Logout" class="user">
+                    @Html.AntiForgeryToken()
+                    @User.Identity.Name
+                    <button type="submit" class="btn secondary small">Выход</button>
+                </form>
+            </div>
+            @if (TempData["Error"] != null)
+            {
+                <div class="error">@TempData["Error"]</div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+}
+else
+{
+    @RenderBody()
+}
+</body>
+</html>

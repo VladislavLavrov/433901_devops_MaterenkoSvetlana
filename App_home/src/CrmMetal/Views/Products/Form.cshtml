@@ -1,0 +1,23 @@
+@model Product
+@{
+    ViewData["Title"] = Model.ProductID == 0 ? "Новая продукция" : "Продукция";
+}
+<form class="form" method="post" action="/Products/Save">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ProductID" />
+    <label>Наименование</label>
+    <input asp-for="ProductName" />
+    <span class="field-error" asp-validation-for="ProductName"></span>
+    <div class="grid-2">
+        <div><label>Категория</label><input asp-for="Category" /></div>
+        <div><label>Марка стали</label><input asp-for="SteelGrade" /></div>
+    </div>
+    <div class="grid-2">
+        <div><label>Размер</label><input asp-for="Size" /></div>
+        <div><label>Единица измерения</label><input asp-for="Unit" /></div>
+    </div>
+    <div class="actions">
+        <button type="submit">Сохранить</button>
+        <a class="btn secondary" href="/Products">Отмена</a>
+    </div>
+</form>
