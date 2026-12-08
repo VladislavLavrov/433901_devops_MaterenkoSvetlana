@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: App_home
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+
+      - name: Установить .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Восстановить зависимости
+        run: dotnet restore dr-crm.sln
+
+      - name: Собрать проект
+        run: dotnet build dr-crm.sln --no-restore -c Release
+
+      - name: Запустить тесты
+        run: dotnet test dr-crm.sln --no-build -c Release
+
+      - name: Собрать и запустить контейнеры
+        run: docker compose up -d --build
+
+      - name: Проверить подключение к базе
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8080/health; then
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+
+      - name: Остановить контейнеры
+        if: always()
+        run: docker compose down -v
